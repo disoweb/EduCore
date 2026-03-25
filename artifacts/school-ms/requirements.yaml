@@ -1,0 +1,20 @@
+packages:
+  "recharts": "For dashboard analytics charts"
+  "date-fns": "For date formatting and manipulation"
+  "clsx": "For conditional tailwind classes"
+  "tailwind-merge": "For merging tailwind classes safely"
+  "lucide-react": "For icons throughout the application"
+  "@hookform/resolvers": "For form validation with Zod"
+  "react-hook-form": "For form state management"
+
+images:
+  - path: "artifacts/school-ms/public/images/auth-bg.png"
+    description: "Abstract geometric background in deep navy blue and vibrant green, subtle educational motifs"
+    aspect_ratio: "16:9"
+  - path: "artifacts/school-ms/public/images/logo.png"
+    description: "Modern minimalist logo for 'EduCore' school management system, incorporating a shield or book motif in navy and green"
+    aspect_ratio: "1:1"
+
+notes:
+  - Using generated API hooks from @workspace/api-client-react
+  - Simulating data inline where API endpoints return empty for the prototype

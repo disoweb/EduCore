@@ -1,22 +1,64 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: EduCore School Management System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: dashboard
+    description: Dashboard analytics
+  - name: branches
+    description: School branches
+  - name: students
+    description: Student management
+  - name: staff
+    description: Staff management
+  - name: admissions
+    description: Admissions
+  - name: classes
+    description: Classes and sections
+  - name: timetable
+    description: Timetable scheduling
+  - name: attendance
+    description: Attendance tracking
+  - name: grades
+    description: Gradebook and results
+  - name: subjects
+    description: Subject management
+  - name: fees
+    description: Fee management
+  - name: parents
+    description: Parent portal
+  - name: announcements
+    description: Announcements
+  - name: library
+    description: Library management
+  - name: hostel
+    description: Hostel management
+  - name: transport
+    description: Transport management
+  - name: health
+    description: Health records
+  - name: exams
+    description: Exam management
+  - name: lms
+    description: Learning management
+  - name: messages
+    description: Messaging
+  - name: roles
+    description: Role management
+  - name: reports
+    description: Reports and analytics
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +66,1023 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/recent-activities:
+    get:
+      operationId: getRecentActivities
+      tags: [dashboard]
+      summary: Get recent activities
+      responses:
+        "200":
+          description: Recent activities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Activity"
+
+  /branches:
+    get:
+      operationId: getBranches
+      tags: [branches]
+      summary: Get all branches
+      responses:
+        "200":
+          description: List of branches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Branch"
+    post:
+      operationId: createBranch
+      tags: [branches]
+      summary: Create a branch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBranchInput"
+      responses:
+        "201":
+          description: Branch created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Branch"
+
+  /branches/{id}:
+    get:
+      operationId: getBranch
+      tags: [branches]
+      summary: Get a branch by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Branch
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Branch"
+
+  /students:
+    get:
+      operationId: getStudents
+      tags: [students]
+      summary: Get all students
+      parameters:
+        - name: branchId
+          in: query
+          schema:
+            type: string
+        - name: classId
+          in: query
+          schema:
+            type: string
+        - name: section
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Student"
+    post:
+      operationId: createStudent
+      tags: [students]
+      summary: Enroll a new student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStudentInput"
+      responses:
+        "201":
+          description: Student created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  /students/{id}:
+    get:
+      operationId: getStudent
+      tags: [students]
+      summary: Get student by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Student
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  /staff:
+    get:
+      operationId: getStaff
+      tags: [staff]
+      summary: Get all staff
+      parameters:
+        - name: branchId
+          in: query
+          schema:
+            type: string
+        - name: role
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of staff
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StaffMember"
+    post:
+      operationId: createStaffMember
+      tags: [staff]
+      summary: Add a staff member
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStaffInput"
+      responses:
+        "201":
+          description: Staff member created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffMember"
+
+  /staff/{id}:
+    get:
+      operationId: getStaffMember
+      tags: [staff]
+      summary: Get staff member by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Staff member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffMember"
+
+  /admissions:
+    get:
+      operationId: getAdmissions
+      tags: [admissions]
+      summary: Get all admission applications
+      responses:
+        "200":
+          description: List of admissions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Admission"
+    post:
+      operationId: createAdmission
+      tags: [admissions]
+      summary: Create admission application
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAdmissionInput"
+      responses:
+        "201":
+          description: Admission created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Admission"
+
+  /classes:
+    get:
+      operationId: getClasses
+      tags: [classes]
+      summary: Get all classes
+      parameters:
+        - name: branchId
+          in: query
+          schema:
+            type: string
+        - name: section
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of classes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SchoolClass"
+    post:
+      operationId: createClass
+      tags: [classes]
+      summary: Create a class
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateClassInput"
+      responses:
+        "201":
+          description: Class created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchoolClass"
+
+  /timetable:
+    get:
+      operationId: getTimetable
+      tags: [timetable]
+      summary: Get timetable
+      parameters:
+        - name: classId
+          in: query
+          schema:
+            type: string
+        - name: branchId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Timetable
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TimetableEntry"
+
+  /attendance/students:
+    get:
+      operationId: getStudentAttendance
+      tags: [attendance]
+      summary: Get student attendance records
+      parameters:
+        - name: classId
+          in: query
+          schema:
+            type: string
+        - name: date
+          in: query
+          schema:
+            type: string
+        - name: studentId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Attendance records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AttendanceRecord"
+    post:
+      operationId: markStudentAttendance
+      tags: [attendance]
+      summary: Mark student attendance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MarkAttendanceInput"
+      responses:
+        "201":
+          description: Attendance marked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceRecord"
+
+  /attendance/staff:
+    get:
+      operationId: getStaffAttendance
+      tags: [attendance]
+      summary: Get staff attendance records
+      parameters:
+        - name: date
+          in: query
+          schema:
+            type: string
+        - name: branchId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Staff attendance records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StaffAttendanceRecord"
+
+  /grades:
+    get:
+      operationId: getGrades
+      tags: [grades]
+      summary: Get grades
+      parameters:
+        - name: classId
+          in: query
+          schema:
+            type: string
+        - name: studentId
+          in: query
+          schema:
+            type: string
+        - name: subjectId
+          in: query
+          schema:
+            type: string
+        - name: term
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Grades
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Grade"
+    post:
+      operationId: createGrade
+      tags: [grades]
+      summary: Record a grade
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGradeInput"
+      responses:
+        "201":
+          description: Grade recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Grade"
+
+  /grades/report-cards/{studentId}:
+    get:
+      operationId: getReportCard
+      tags: [grades]
+      summary: Get student report card
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: term
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Report card
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportCard"
+
+  /subjects:
+    get:
+      operationId: getSubjects
+      tags: [subjects]
+      summary: Get all subjects
+      parameters:
+        - name: section
+          in: query
+          schema:
+            type: string
+        - name: classId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Subjects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Subject"
+    post:
+      operationId: createSubject
+      tags: [subjects]
+      summary: Create a subject
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSubjectInput"
+      responses:
+        "201":
+          description: Subject created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subject"
+
+  /fees:
+    get:
+      operationId: getFees
+      tags: [fees]
+      summary: Get fee records
+      parameters:
+        - name: studentId
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: term
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Fee records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FeeRecord"
+
+  /fees/payment:
+    post:
+      operationId: recordFeePayment
+      tags: [fees]
+      summary: Record a fee payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecordPaymentInput"
+      responses:
+        "201":
+          description: Payment recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeeRecord"
+
+  /fees/summary:
+    get:
+      operationId: getFeeSummary
+      tags: [fees]
+      summary: Get fee collection summary
+      responses:
+        "200":
+          description: Fee summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeeSummary"
+
+  /announcements:
+    get:
+      operationId: getAnnouncements
+      tags: [announcements]
+      summary: Get announcements
+      parameters:
+        - name: audience
+          in: query
+          schema:
+            type: string
+        - name: branchId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Announcements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Announcement"
+    post:
+      operationId: createAnnouncement
+      tags: [announcements]
+      summary: Create an announcement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAnnouncementInput"
+      responses:
+        "201":
+          description: Announcement created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Announcement"
+
+  /library/books:
+    get:
+      operationId: getBooks
+      tags: [library]
+      summary: Get library books
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: available
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Books
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Book"
+    post:
+      operationId: addBook
+      tags: [library]
+      summary: Add a book to library
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookInput"
+      responses:
+        "201":
+          description: Book added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+
+  /library/borrowings:
+    get:
+      operationId: getBorrowings
+      tags: [library]
+      summary: Get book borrowing records
+      responses:
+        "200":
+          description: Borrowings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Borrowing"
+    post:
+      operationId: borrowBook
+      tags: [library]
+      summary: Borrow a book
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BorrowBookInput"
+      responses:
+        "201":
+          description: Borrowed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Borrowing"
+
+  /hostel/rooms:
+    get:
+      operationId: getHostelRooms
+      tags: [hostel]
+      summary: Get hostel rooms
+      responses:
+        "200":
+          description: Hostel rooms
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HostelRoom"
+
+  /hostel/allocations:
+    get:
+      operationId: getHostelAllocations
+      tags: [hostel]
+      summary: Get hostel allocations
+      responses:
+        "200":
+          description: Hostel allocations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HostelAllocation"
+    post:
+      operationId: allocateHostel
+      tags: [hostel]
+      summary: Allocate hostel room
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AllocateHostelInput"
+      responses:
+        "201":
+          description: Allocation created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HostelAllocation"
+
+  /transport/routes:
+    get:
+      operationId: getTransportRoutes
+      tags: [transport]
+      summary: Get transport routes
+      responses:
+        "200":
+          description: Transport routes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TransportRoute"
+
+  /transport/buses:
+    get:
+      operationId: getBuses
+      tags: [transport]
+      summary: Get buses
+      responses:
+        "200":
+          description: Buses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Bus"
+
+  /health-records:
+    get:
+      operationId: getHealthRecords
+      tags: [health]
+      summary: Get student health records
+      parameters:
+        - name: studentId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Health records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HealthRecord"
+    post:
+      operationId: createHealthRecord
+      tags: [health]
+      summary: Create health record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateHealthRecordInput"
+      responses:
+        "201":
+          description: Health record created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthRecord"
+
+  /exams:
+    get:
+      operationId: getExams
+      tags: [exams]
+      summary: Get exams
+      parameters:
+        - name: term
+          in: query
+          schema:
+            type: string
+        - name: classId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Exams
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Exam"
+    post:
+      operationId: createExam
+      tags: [exams]
+      summary: Create an exam
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateExamInput"
+      responses:
+        "201":
+          description: Exam created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Exam"
+
+  /lms/courses:
+    get:
+      operationId: getLmsCourses
+      tags: [lms]
+      summary: Get LMS courses
+      parameters:
+        - name: classId
+          in: query
+          schema:
+            type: string
+        - name: teacherId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Courses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LmsCourse"
+    post:
+      operationId: createLmsCourse
+      tags: [lms]
+      summary: Create a course
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLmsCourseInput"
+      responses:
+        "201":
+          description: Course created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LmsCourse"
+
+  /lms/assignments:
+    get:
+      operationId: getLmsAssignments
+      tags: [lms]
+      summary: Get assignments
+      parameters:
+        - name: courseId
+          in: query
+          schema:
+            type: string
+        - name: studentId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Assignments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Assignment"
+
+  /messages:
+    get:
+      operationId: getMessages
+      tags: [messages]
+      summary: Get messages
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: string
+        - name: type
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+    post:
+      operationId: sendMessage
+      tags: [messages]
+      summary: Send a message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageInput"
+      responses:
+        "201":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  /roles:
+    get:
+      operationId: getRoles
+      tags: [roles]
+      summary: Get system roles
+      responses:
+        "200":
+          description: Roles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Role"
+
+  /reports/attendance:
+    get:
+      operationId: getAttendanceReport
+      tags: [reports]
+      summary: Get attendance report
+      parameters:
+        - name: classId
+          in: query
+          schema:
+            type: string
+        - name: startDate
+          in: query
+          schema:
+            type: string
+        - name: endDate
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Attendance report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceReport"
+
+  /reports/financial:
+    get:
+      operationId: getFinancialReport
+      tags: [reports]
+      summary: Get financial report
+      parameters:
+        - name: term
+          in: query
+          schema:
+            type: string
+        - name: branchId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Financial report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinancialReport"
+
+  /audit-logs:
+    get:
+      operationId: getAuditLogs
+      tags: [reports]
+      summary: Get audit logs
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: string
+        - name: action
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Audit logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditLog"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +1093,1792 @@ components:
       required:
         - status
 
+    DashboardStats:
+      type: object
+      properties:
+        totalStudents:
+          type: integer
+        totalStaff:
+          type: integer
+        totalBranches:
+          type: integer
+        totalClasses:
+          type: integer
+        presentToday:
+          type: integer
+        absentToday:
+          type: integer
+        feesCollectedThisTerm:
+          type: number
+        outstandingFees:
+          type: number
+        upcomingExams:
+          type: integer
+        newAdmissions:
+          type: integer
+        libraryBooks:
+          type: integer
+        activeAnnouncements:
+          type: integer
+        attendanceRate:
+          type: number
+        feeCollectionRate:
+          type: number
+        enrollmentBySection:
+          type: array
+          items:
+            $ref: "#/components/schemas/SectionCount"
+        monthlyAttendance:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlyData"
+        feeCollectionTrend:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlyData"
+      required:
+        - totalStudents
+        - totalStaff
+        - totalBranches
+        - totalClasses
+        - presentToday
+        - absentToday
+        - feesCollectedThisTerm
+        - outstandingFees
+        - upcomingExams
+        - newAdmissions
+        - libraryBooks
+        - activeAnnouncements
+        - attendanceRate
+        - feeCollectionRate
+        - enrollmentBySection
+        - monthlyAttendance
+        - feeCollectionTrend
+
+    SectionCount:
+      type: object
+      properties:
+        section:
+          type: string
+        count:
+          type: integer
+      required:
+        - section
+        - count
+
+    MonthlyData:
+      type: object
+      properties:
+        month:
+          type: string
+        value:
+          type: number
+      required:
+        - month
+        - value
+
+    Activity:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        description:
+          type: string
+        user:
+          type: string
+        timestamp:
+          type: string
+        icon:
+          type: string
+      required:
+        - id
+        - type
+        - description
+        - user
+        - timestamp
+        - icon
+
+    Branch:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        code:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        principal:
+          type: string
+        sections:
+          type: array
+          items:
+            type: string
+        studentCount:
+          type: integer
+        staffCount:
+          type: integer
+        status:
+          type: string
+      required:
+        - id
+        - name
+        - code
+        - address
+        - city
+        - state
+        - phone
+        - email
+        - principal
+        - sections
+        - studentCount
+        - staffCount
+        - status
+
+    CreateBranchInput:
+      type: object
+      properties:
+        name:
+          type: string
+        code:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        principal:
+          type: string
+        sections:
+          type: array
+          items:
+            type: string
+      required:
+        - name
+        - code
+        - address
+        - city
+        - state
+        - phone
+        - email
+
+    Student:
+      type: object
+      properties:
+        id:
+          type: string
+        studentId:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        dateOfBirth:
+          type: string
+        gender:
+          type: string
+        photo:
+          type: string
+        branchId:
+          type: string
+        branchName:
+          type: string
+        classId:
+          type: string
+        className:
+          type: string
+        section:
+          type: string
+        term:
+          type: string
+        session:
+          type: string
+        parentName:
+          type: string
+        parentPhone:
+          type: string
+        parentEmail:
+          type: string
+        address:
+          type: string
+        admissionDate:
+          type: string
+        status:
+          type: string
+        bloodGroup:
+          type: string
+        religion:
+          type: string
+        nationality:
+          type: string
+        stateOfOrigin:
+          type: string
+        lga:
+          type: string
+      required:
+        - id
+        - studentId
+        - firstName
+        - lastName
+        - dateOfBirth
+        - gender
+        - branchId
+        - branchName
+        - classId
+        - className
+        - section
+        - term
+        - session
+        - parentName
+        - parentPhone
+        - admissionDate
+        - status
+
+    CreateStudentInput:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        dateOfBirth:
+          type: string
+        gender:
+          type: string
+        branchId:
+          type: string
+        classId:
+          type: string
+        section:
+          type: string
+        parentName:
+          type: string
+        parentPhone:
+          type: string
+        parentEmail:
+          type: string
+        address:
+          type: string
+        bloodGroup:
+          type: string
+        religion:
+          type: string
+        nationality:
+          type: string
+        stateOfOrigin:
+          type: string
+        lga:
+          type: string
+      required:
+        - firstName
+        - lastName
+        - dateOfBirth
+        - gender
+        - branchId
+        - classId
+        - section
+
+    StaffMember:
+      type: object
+      properties:
+        id:
+          type: string
+        staffId:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        photo:
+          type: string
+        branchId:
+          type: string
+        branchName:
+          type: string
+        role:
+          type: string
+        department:
+          type: string
+        qualification:
+          type: string
+        subjects:
+          type: array
+          items:
+            type: string
+        classes:
+          type: array
+          items:
+            type: string
+        employmentDate:
+          type: string
+        salary:
+          type: number
+        status:
+          type: string
+        address:
+          type: string
+        gender:
+          type: string
+        dateOfBirth:
+          type: string
+      required:
+        - id
+        - staffId
+        - firstName
+        - lastName
+        - email
+        - phone
+        - branchId
+        - branchName
+        - role
+        - department
+        - employmentDate
+        - status
+        - gender
+
+    CreateStaffInput:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        branchId:
+          type: string
+        role:
+          type: string
+        department:
+          type: string
+        qualification:
+          type: string
+        subjects:
+          type: array
+          items:
+            type: string
+        salary:
+          type: number
+        address:
+          type: string
+        gender:
+          type: string
+        dateOfBirth:
+          type: string
+      required:
+        - firstName
+        - lastName
+        - email
+        - phone
+        - branchId
+        - role
+        - department
+        - gender
+
+    Admission:
+      type: object
+      properties:
+        id:
+          type: string
+        applicationNo:
+          type: string
+        applicantName:
+          type: string
+        dateOfBirth:
+          type: string
+        gender:
+          type: string
+        appliedFor:
+          type: string
+        section:
+          type: string
+        branchId:
+          type: string
+        branchName:
+          type: string
+        parentName:
+          type: string
+        parentPhone:
+          type: string
+        parentEmail:
+          type: string
+        previousSchool:
+          type: string
+        applicationDate:
+          type: string
+        status:
+          type: string
+        interviewDate:
+          type: string
+        remarks:
+          type: string
+      required:
+        - id
+        - applicationNo
+        - applicantName
+        - dateOfBirth
+        - gender
+        - appliedFor
+        - section
+        - branchId
+        - branchName
+        - parentName
+        - parentPhone
+        - applicationDate
+        - status
+
+    CreateAdmissionInput:
+      type: object
+      properties:
+        applicantName:
+          type: string
+        dateOfBirth:
+          type: string
+        gender:
+          type: string
+        appliedFor:
+          type: string
+        section:
+          type: string
+        branchId:
+          type: string
+        parentName:
+          type: string
+        parentPhone:
+          type: string
+        parentEmail:
+          type: string
+        previousSchool:
+          type: string
+      required:
+        - applicantName
+        - dateOfBirth
+        - gender
+        - appliedFor
+        - section
+        - branchId
+        - parentName
+        - parentPhone
+
+    SchoolClass:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        section:
+          type: string
+        branchId:
+          type: string
+        branchName:
+          type: string
+        classTeacherId:
+          type: string
+        classTeacherName:
+          type: string
+        studentCount:
+          type: integer
+        capacity:
+          type: integer
+        subjects:
+          type: array
+          items:
+            type: string
+        room:
+          type: string
+      required:
+        - id
+        - name
+        - section
+        - branchId
+        - branchName
+        - studentCount
+        - capacity
+
+    CreateClassInput:
+      type: object
+      properties:
+        name:
+          type: string
+        section:
+          type: string
+        branchId:
+          type: string
+        classTeacherId:
+          type: string
+        capacity:
+          type: integer
+        room:
+          type: string
+      required:
+        - name
+        - section
+        - branchId
+        - capacity
+
+    TimetableEntry:
+      type: object
+      properties:
+        id:
+          type: string
+        classId:
+          type: string
+        className:
+          type: string
+        subjectId:
+          type: string
+        subjectName:
+          type: string
+        teacherId:
+          type: string
+        teacherName:
+          type: string
+        day:
+          type: string
+        startTime:
+          type: string
+        endTime:
+          type: string
+        room:
+          type: string
+      required:
+        - id
+        - classId
+        - className
+        - subjectId
+        - subjectName
+        - teacherId
+        - teacherName
+        - day
+        - startTime
+        - endTime
+
+    AttendanceRecord:
+      type: object
+      properties:
+        id:
+          type: string
+        studentId:
+          type: string
+        studentName:
+          type: string
+        classId:
+          type: string
+        className:
+          type: string
+        date:
+          type: string
+        status:
+          type: string
+        remark:
+          type: string
+        markedBy:
+          type: string
+      required:
+        - id
+        - studentId
+        - studentName
+        - classId
+        - className
+        - date
+        - status
+
+    StaffAttendanceRecord:
+      type: object
+      properties:
+        id:
+          type: string
+        staffId:
+          type: string
+        staffName:
+          type: string
+        date:
+          type: string
+        checkIn:
+          type: string
+        checkOut:
+          type: string
+        status:
+          type: string
+        remark:
+          type: string
+      required:
+        - id
+        - staffId
+        - staffName
+        - date
+        - status
+
+    MarkAttendanceInput:
+      type: object
+      properties:
+        studentId:
+          type: string
+        classId:
+          type: string
+        date:
+          type: string
+        status:
+          type: string
+        remark:
+          type: string
+      required:
+        - studentId
+        - classId
+        - date
+        - status
+
+    Grade:
+      type: object
+      properties:
+        id:
+          type: string
+        studentId:
+          type: string
+        studentName:
+          type: string
+        subjectId:
+          type: string
+        subjectName:
+          type: string
+        classId:
+          type: string
+        className:
+          type: string
+        term:
+          type: string
+        session:
+          type: string
+        caScore:
+          type: number
+        examScore:
+          type: number
+        totalScore:
+          type: number
+        grade:
+          type: string
+        remark:
+          type: string
+        position:
+          type: integer
+      required:
+        - id
+        - studentId
+        - studentName
+        - subjectId
+        - subjectName
+        - classId
+        - className
+        - term
+        - session
+        - totalScore
+        - grade
+
+    CreateGradeInput:
+      type: object
+      properties:
+        studentId:
+          type: string
+        subjectId:
+          type: string
+        classId:
+          type: string
+        term:
+          type: string
+        session:
+          type: string
+        caScore:
+          type: number
+        examScore:
+          type: number
+      required:
+        - studentId
+        - subjectId
+        - classId
+        - term
+        - session
+        - caScore
+        - examScore
+
+    ReportCard:
+      type: object
+      properties:
+        studentId:
+          type: string
+        studentName:
+          type: string
+        studentPhoto:
+          type: string
+        className:
+          type: string
+        section:
+          type: string
+        term:
+          type: string
+        session:
+          type: string
+        branchName:
+          type: string
+        grades:
+          type: array
+          items:
+            $ref: "#/components/schemas/Grade"
+        totalScore:
+          type: number
+        average:
+          type: number
+        position:
+          type: integer
+        outOf:
+          type: integer
+        attendanceCount:
+          type: integer
+        totalDays:
+          type: integer
+        teacherRemark:
+          type: string
+        principalRemark:
+          type: string
+      required:
+        - studentId
+        - studentName
+        - className
+        - section
+        - term
+        - session
+        - branchName
+        - grades
+        - totalScore
+        - average
+        - position
+        - outOf
+
+    Subject:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        code:
+          type: string
+        section:
+          type: string
+        classes:
+          type: array
+          items:
+            type: string
+        teacherId:
+          type: string
+        teacherName:
+          type: string
+        description:
+          type: string
+        isCore:
+          type: boolean
+      required:
+        - id
+        - name
+        - code
+        - section
+        - isCore
+
+    CreateSubjectInput:
+      type: object
+      properties:
+        name:
+          type: string
+        code:
+          type: string
+        section:
+          type: string
+        classes:
+          type: array
+          items:
+            type: string
+        teacherId:
+          type: string
+        description:
+          type: string
+        isCore:
+          type: boolean
+      required:
+        - name
+        - code
+        - section
+
+    FeeRecord:
+      type: object
+      properties:
+        id:
+          type: string
+        studentId:
+          type: string
+        studentName:
+          type: string
+        className:
+          type: string
+        branchName:
+          type: string
+        feeType:
+          type: string
+        amount:
+          type: number
+        amountPaid:
+          type: number
+        balance:
+          type: number
+        term:
+          type: string
+        session:
+          type: string
+        dueDate:
+          type: string
+        paymentDate:
+          type: string
+        paymentMethod:
+          type: string
+        receiptNo:
+          type: string
+        status:
+          type: string
+      required:
+        - id
+        - studentId
+        - studentName
+        - className
+        - branchName
+        - feeType
+        - amount
+        - amountPaid
+        - balance
+        - term
+        - session
+        - dueDate
+        - status
+
+    RecordPaymentInput:
+      type: object
+      properties:
+        studentId:
+          type: string
+        feeType:
+          type: string
+        amount:
+          type: number
+        term:
+          type: string
+        session:
+          type: string
+        paymentMethod:
+          type: string
+      required:
+        - studentId
+        - feeType
+        - amount
+        - term
+        - session
+        - paymentMethod
+
+    FeeSummary:
+      type: object
+      properties:
+        totalExpected:
+          type: number
+        totalCollected:
+          type: number
+        totalOutstanding:
+          type: number
+        collectionRate:
+          type: number
+        byFeeType:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeeTypeBreakdown"
+        byBranch:
+          type: array
+          items:
+            $ref: "#/components/schemas/BranchFeeBreakdown"
+      required:
+        - totalExpected
+        - totalCollected
+        - totalOutstanding
+        - collectionRate
+        - byFeeType
+        - byBranch
+
+    FeeTypeBreakdown:
+      type: object
+      properties:
+        feeType:
+          type: string
+        expected:
+          type: number
+        collected:
+          type: number
+        outstanding:
+          type: number
+      required:
+        - feeType
+        - expected
+        - collected
+        - outstanding
+
+    BranchFeeBreakdown:
+      type: object
+      properties:
+        branchName:
+          type: string
+        expected:
+          type: number
+        collected:
+          type: number
+        outstanding:
+          type: number
+      required:
+        - branchName
+        - expected
+        - collected
+        - outstanding
+
+    Announcement:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        content:
+          type: string
+        audience:
+          type: string
+        branchId:
+          type: string
+        branchName:
+          type: string
+        postedBy:
+          type: string
+        postedDate:
+          type: string
+        expiryDate:
+          type: string
+        priority:
+          type: string
+        isActive:
+          type: boolean
+      required:
+        - id
+        - title
+        - content
+        - audience
+        - postedBy
+        - postedDate
+        - priority
+        - isActive
+
+    CreateAnnouncementInput:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        audience:
+          type: string
+        branchId:
+          type: string
+        expiryDate:
+          type: string
+        priority:
+          type: string
+      required:
+        - title
+        - content
+        - audience
+        - priority
+
+    Book:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        author:
+          type: string
+        isbn:
+          type: string
+        category:
+          type: string
+        publisher:
+          type: string
+        publishedYear:
+          type: integer
+        copies:
+          type: integer
+        availableCopies:
+          type: integer
+        shelfLocation:
+          type: string
+        status:
+          type: string
+      required:
+        - id
+        - title
+        - author
+        - isbn
+        - category
+        - copies
+        - availableCopies
+        - status
+
+    CreateBookInput:
+      type: object
+      properties:
+        title:
+          type: string
+        author:
+          type: string
+        isbn:
+          type: string
+        category:
+          type: string
+        publisher:
+          type: string
+        publishedYear:
+          type: integer
+        copies:
+          type: integer
+        shelfLocation:
+          type: string
+      required:
+        - title
+        - author
+        - isbn
+        - category
+        - copies
+
+    Borrowing:
+      type: object
+      properties:
+        id:
+          type: string
+        bookId:
+          type: string
+        bookTitle:
+          type: string
+        borrowerId:
+          type: string
+        borrowerName:
+          type: string
+        borrowerType:
+          type: string
+        borrowDate:
+          type: string
+        dueDate:
+          type: string
+        returnDate:
+          type: string
+        status:
+          type: string
+        fine:
+          type: number
+      required:
+        - id
+        - bookId
+        - bookTitle
+        - borrowerId
+        - borrowerName
+        - borrowerType
+        - borrowDate
+        - dueDate
+        - status
+
+    BorrowBookInput:
+      type: object
+      properties:
+        bookId:
+          type: string
+        borrowerId:
+          type: string
+        borrowerType:
+          type: string
+        dueDate:
+          type: string
+      required:
+        - bookId
+        - borrowerId
+        - borrowerType
+        - dueDate
+
+    HostelRoom:
+      type: object
+      properties:
+        id:
+          type: string
+        roomNumber:
+          type: string
+        block:
+          type: string
+        type:
+          type: string
+        capacity:
+          type: integer
+        occupiedBeds:
+          type: integer
+        branchId:
+          type: string
+        branchName:
+          type: string
+        amenities:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+      required:
+        - id
+        - roomNumber
+        - block
+        - type
+        - capacity
+        - occupiedBeds
+        - branchId
+        - branchName
+        - status
+
+    HostelAllocation:
+      type: object
+      properties:
+        id:
+          type: string
+        studentId:
+          type: string
+        studentName:
+          type: string
+        roomId:
+          type: string
+        roomNumber:
+          type: string
+        block:
+          type: string
+        session:
+          type: string
+        checkInDate:
+          type: string
+        checkOutDate:
+          type: string
+        status:
+          type: string
+        feeStatus:
+          type: string
+      required:
+        - id
+        - studentId
+        - studentName
+        - roomId
+        - roomNumber
+        - block
+        - session
+        - checkInDate
+        - status
+
+    AllocateHostelInput:
+      type: object
+      properties:
+        studentId:
+          type: string
+        roomId:
+          type: string
+        session:
+          type: string
+        checkInDate:
+          type: string
+      required:
+        - studentId
+        - roomId
+        - session
+        - checkInDate
+
+    TransportRoute:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        code:
+          type: string
+        startPoint:
+          type: string
+        endPoint:
+          type: string
+        stops:
+          type: array
+          items:
+            type: string
+        busId:
+          type: string
+        driverName:
+          type: string
+        driverPhone:
+          type: string
+        morningTime:
+          type: string
+        afternoonTime:
+          type: string
+        studentCount:
+          type: integer
+        status:
+          type: string
+      required:
+        - id
+        - name
+        - code
+        - startPoint
+        - endPoint
+        - stops
+        - driverName
+        - driverPhone
+        - studentCount
+        - status
+
+    Bus:
+      type: object
+      properties:
+        id:
+          type: string
+        plateNumber:
+          type: string
+        model:
+          type: string
+        capacity:
+          type: integer
+        driverName:
+          type: string
+        driverPhone:
+          type: string
+        routeId:
+          type: string
+        routeName:
+          type: string
+        lastServiced:
+          type: string
+        status:
+          type: string
+      required:
+        - id
+        - plateNumber
+        - model
+        - capacity
+        - driverName
+        - driverPhone
+        - status
+
+    HealthRecord:
+      type: object
+      properties:
+        id:
+          type: string
+        studentId:
+          type: string
+        studentName:
+          type: string
+        visitDate:
+          type: string
+        complaint:
+          type: string
+        diagnosis:
+          type: string
+        treatment:
+          type: string
+        medication:
+          type: string
+        followUpDate:
+          type: string
+        attendingNurse:
+          type: string
+        status:
+          type: string
+        bloodGroup:
+          type: string
+        allergies:
+          type: string
+        height:
+          type: number
+        weight:
+          type: number
+      required:
+        - id
+        - studentId
+        - studentName
+        - visitDate
+        - complaint
+        - treatment
+        - attendingNurse
+        - status
+
+    CreateHealthRecordInput:
+      type: object
+      properties:
+        studentId:
+          type: string
+        visitDate:
+          type: string
+        complaint:
+          type: string
+        diagnosis:
+          type: string
+        treatment:
+          type: string
+        medication:
+          type: string
+        followUpDate:
+          type: string
+        attendingNurse:
+          type: string
+        height:
+          type: number
+        weight:
+          type: number
+      required:
+        - studentId
+        - visitDate
+        - complaint
+        - treatment
+        - attendingNurse
+
+    Exam:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+        subjectId:
+          type: string
+        subjectName:
+          type: string
+        classId:
+          type: string
+        className:
+          type: string
+        section:
+          type: string
+        term:
+          type: string
+        session:
+          type: string
+        date:
+          type: string
+        startTime:
+          type: string
+        endTime:
+          type: string
+        venue:
+          type: string
+        totalMarks:
+          type: integer
+        passMark:
+          type: integer
+        status:
+          type: string
+        isCbt:
+          type: boolean
+      required:
+        - id
+        - name
+        - type
+        - subjectId
+        - subjectName
+        - classId
+        - className
+        - section
+        - term
+        - session
+        - date
+        - startTime
+        - endTime
+        - totalMarks
+        - passMark
+        - status
+        - isCbt
+
+    CreateExamInput:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+        subjectId:
+          type: string
+        classId:
+          type: string
+        term:
+          type: string
+        session:
+          type: string
+        date:
+          type: string
+        startTime:
+          type: string
+        endTime:
+          type: string
+        venue:
+          type: string
+        totalMarks:
+          type: integer
+        passMark:
+          type: integer
+        isCbt:
+          type: boolean
+      required:
+        - name
+        - type
+        - subjectId
+        - classId
+        - term
+        - session
+        - date
+        - startTime
+        - endTime
+        - totalMarks
+        - passMark
+        - isCbt
+
+    LmsCourse:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        subjectId:
+          type: string
+        subjectName:
+          type: string
+        classId:
+          type: string
+        className:
+          type: string
+        teacherId:
+          type: string
+        teacherName:
+          type: string
+        term:
+          type: string
+        session:
+          type: string
+        modules:
+          type: integer
+        completedModules:
+          type: integer
+        enrolledStudents:
+          type: integer
+        status:
+          type: string
+        thumbnail:
+          type: string
+      required:
+        - id
+        - title
+        - subjectId
+        - subjectName
+        - classId
+        - className
+        - teacherId
+        - teacherName
+        - term
+        - session
+        - modules
+        - completedModules
+        - enrolledStudents
+        - status
+
+    CreateLmsCourseInput:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        subjectId:
+          type: string
+        classId:
+          type: string
+        teacherId:
+          type: string
+        term:
+          type: string
+        session:
+          type: string
+      required:
+        - title
+        - subjectId
+        - classId
+        - teacherId
+        - term
+        - session
+
+    Assignment:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        courseId:
+          type: string
+        courseName:
+          type: string
+        dueDate:
+          type: string
+        totalMarks:
+          type: integer
+        submittedCount:
+          type: integer
+        status:
+          type: string
+      required:
+        - id
+        - title
+        - courseId
+        - courseName
+        - dueDate
+        - totalMarks
+        - submittedCount
+        - status
+
+    Message:
+      type: object
+      properties:
+        id:
+          type: string
+        senderId:
+          type: string
+        senderName:
+          type: string
+        senderRole:
+          type: string
+        recipientId:
+          type: string
+        recipientName:
+          type: string
+        recipientRole:
+          type: string
+        subject:
+          type: string
+        content:
+          type: string
+        timestamp:
+          type: string
+        isRead:
+          type: boolean
+        type:
+          type: string
+      required:
+        - id
+        - senderId
+        - senderName
+        - senderRole
+        - recipientId
+        - recipientName
+        - recipientRole
+        - subject
+        - content
+        - timestamp
+        - isRead
+        - type
+
+    SendMessageInput:
+      type: object
+      properties:
+        recipientId:
+          type: string
+        recipientRole:
+          type: string
+        subject:
+          type: string
+        content:
+          type: string
+        type:
+          type: string
+      required:
+        - recipientId
+        - recipientRole
+        - subject
+        - content
+        - type
+
+    Role:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+        userCount:
+          type: integer
+        isSystem:
+          type: boolean
+      required:
+        - id
+        - name
+        - description
+        - permissions
+        - userCount
+        - isSystem
+
+    AttendanceReport:
+      type: object
+      properties:
+        classId:
+          type: string
+        className:
+          type: string
+        startDate:
+          type: string
+        endDate:
+          type: string
+        totalDays:
+          type: integer
+        studentSummaries:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudentAttendanceSummary"
+        overallRate:
+          type: number
+      required:
+        - startDate
+        - endDate
+        - totalDays
+        - studentSummaries
+        - overallRate
+
+    StudentAttendanceSummary:
+      type: object
+      properties:
+        studentId:
+          type: string
+        studentName:
+          type: string
+        presentDays:
+          type: integer
+        absentDays:
+          type: integer
+        lateDays:
+          type: integer
+        percentage:
+          type: number
+      required:
+        - studentId
+        - studentName
+        - presentDays
+        - absentDays
+        - lateDays
+        - percentage
+
+    FinancialReport:
+      type: object
+      properties:
+        term:
+          type: string
+        session:
+          type: string
+        branchName:
+          type: string
+        totalExpected:
+          type: number
+        totalCollected:
+          type: number
+        totalOutstanding:
+          type: number
+        collectionRate:
+          type: number
+        breakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeeTypeBreakdown"
+        monthlyCollection:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlyData"
+      required:
+        - term
+        - session
+        - totalExpected
+        - totalCollected
+        - totalOutstanding
+        - collectionRate
+        - breakdown
+        - monthlyCollection
+
+    AuditLog:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        userName:
+          type: string
+        userRole:
+          type: string
+        action:
+          type: string
+        module:
+          type: string
+        description:
+          type: string
+        ipAddress:
+          type: string
+        timestamp:
+          type: string
+        status:
+          type: string
+      required:
+        - id
+        - userId
+        - userName
+        - userRole
+        - action
+        - module
+        - description
+        - timestamp
+        - status
