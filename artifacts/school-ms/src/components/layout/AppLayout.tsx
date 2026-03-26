@@ -6,7 +6,7 @@ import {
   CreditCard, PieChart, Bell, MessageSquare, MonitorPlay,
   BookMarked, Building, Bus, HeartPulse, MapPin, ShieldCheck,
   History, X, ChevronDown, BellRing, MoreHorizontal,
-  ChevronRight, Home
+  ChevronRight, Home, Menu
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -96,6 +96,7 @@ const bottomNavItems = [
 export function AppLayout({ children }: AppLayoutProps) {
   const [location] = useLocation();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const currentPage = navGroups
     .flatMap((g) => g.items)
@@ -191,17 +192,28 @@ export function AppLayout({ children }: AppLayoutProps) {
         </header>
 
         {/* ── MOBILE TOPBAR ── */}
-        <header className="md:hidden flex h-14 bg-primary items-center justify-between px-4 shrink-0 sticky top-0 z-20">
-          <div className="flex items-center gap-2.5">
-            <div className="bg-white/10 p-1.5 rounded-lg">
-              <School className="h-5 w-5 text-secondary" />
-            </div>
-            <div>
-              <span className="font-display font-bold text-base text-white leading-none block">EduCore</span>
-              <span className="text-[10px] text-white/60">{currentPage?.title ?? "Dashboard"}</span>
+        <header className="md:hidden flex h-14 bg-primary items-center justify-between px-3 shrink-0 sticky top-0 z-20">
+          {/* Left: Hamburger + Logo */}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              className="p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-xl transition-colors"
+              aria-label="Open menu"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="flex items-center gap-1.5">
+              <div className="bg-white/10 p-1 rounded-lg">
+                <School className="h-4 w-4 text-secondary" />
+              </div>
+              <div>
+                <span className="font-display font-bold text-sm text-white leading-none block">EduCore</span>
+                <span className="text-[10px] text-white/60 leading-none">{currentPage?.title ?? "Dashboard"}</span>
+              </div>
             </div>
           </div>
-          <div className="flex items-center gap-1.5">
+          {/* Right: Bell + Avatar */}
+          <div className="flex items-center gap-1">
             <button className="relative p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-xl transition-colors">
               <BellRing className="h-5 w-5" />
               <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-destructive border-2 border-primary" />
@@ -217,6 +229,95 @@ export function AppLayout({ children }: AppLayoutProps) {
           {children}
         </div>
       </main>
+
+      {/* ── MOBILE SIDEBAR DRAWER (slides from left, opened by hamburger) ── */}
+      {sidebarOpen && (
+        <div className="md:hidden fixed inset-0 z-50 flex">
+          {/* Backdrop */}
+          <div
+            className="absolute inset-0 bg-black/50"
+            onClick={() => setSidebarOpen(false)}
+          />
+          {/* Sidebar panel slides in from left */}
+          <div className="relative w-72 max-w-[85vw] bg-card h-full flex flex-col shadow-2xl animate-in slide-in-from-left duration-300">
+            {/* Header */}
+            <div className="flex items-center justify-between px-4 py-4 bg-primary">
+              <div className="flex items-center gap-2.5">
+                <div className="bg-white/15 p-1.5 rounded-lg">
+                  <School className="h-5 w-5 text-secondary" />
+                </div>
+                <div>
+                  <span className="font-display font-bold text-base text-white leading-none block">EduCore</span>
+                  <span className="text-[10px] text-white/60">School Management</span>
+                </div>
+              </div>
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="p-2 text-white/70 hover:text-white hover:bg-white/10 rounded-xl transition-colors"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* User info strip */}
+            <div className="px-4 py-3 bg-primary/5 border-b border-border flex items-center gap-3">
+              <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm border border-primary/20 shrink-0">
+                AU
+              </div>
+              <div>
+                <p className="text-sm font-semibold leading-none">Admin User</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Super Admin · Victoria Island</p>
+              </div>
+            </div>
+
+            {/* Nav items */}
+            <div className="flex-1 overflow-y-auto py-3 px-3 space-y-4 custom-scrollbar">
+              {navGroups.map((group) => (
+                <div key={group.title}>
+                  <h4 className="px-3 text-[10px] font-semibold text-muted-foreground uppercase tracking-widest mb-1.5">
+                    {group.title}
+                  </h4>
+                  <nav className="space-y-0.5">
+                    {group.items.map((item) => {
+                      const isActive = location === item.href || location.startsWith(item.href + "/");
+                      return (
+                        <Link key={item.href} href={item.href}>
+                          <span
+                            onClick={() => setSidebarOpen(false)}
+                            className={cn(
+                              "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer",
+                              isActive
+                                ? "bg-primary text-primary-foreground shadow-sm"
+                                : "text-foreground/80 hover:bg-muted hover:text-foreground active:scale-[0.98]"
+                            )}
+                          >
+                            <item.icon className={cn(
+                              "h-4 w-4 shrink-0",
+                              isActive ? "text-secondary" : "text-muted-foreground"
+                            )} />
+                            <span className="flex-1 truncate">{item.title}</span>
+                            {isActive && <span className="h-1.5 w-1.5 rounded-full bg-secondary shrink-0" />}
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </nav>
+                </div>
+              ))}
+              <div className="h-6" />
+            </div>
+
+            {/* Session info footer */}
+            <div className="px-4 py-3 border-t border-border bg-muted/30">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>2024/2025 · First Term</span>
+                <span className="h-1.5 w-1.5 rounded-full bg-secondary" />
+                <span>Victoria Island</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── MOBILE BOTTOM NAV ── */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-card border-t border-border px-1 py-1 safe-area-bottom">
