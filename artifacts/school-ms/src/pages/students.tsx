@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { ViewToggle, ViewMode } from "@/components/ui/ViewToggle";
 import { Search, Plus, Filter, Edit, Trash, Eye, X, Phone, MapPin, BookOpen, User } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -25,6 +26,7 @@ const AVATAR_COLORS = [
 export default function Students() {
   const [searchTerm, setSearchTerm] = useState("");
   const [branchFilter, setBranchFilter] = useState("");
+  const [view, setView] = useState<ViewMode>("card");
   const { toast } = useToast();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -71,7 +73,7 @@ export default function Students() {
         ))}
       </div>
 
-      {/* Search + Filters */}
+      {/* Search + Filters + ViewToggle */}
       <div className="flex flex-col sm:flex-row gap-2 mb-4">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -99,131 +101,136 @@ export default function Students() {
             <Filter className="h-4 w-4" />
             <span className="hidden sm:inline">Filter</span>
           </button>
+          <ViewToggle view={view} onChange={setView} />
         </div>
       </div>
 
-      {/* ── MOBILE: Card List ── */}
-      <div className="md:hidden space-y-3">
-        {filtered.map((student, i) => (
-          <div key={student.id} className="bg-card border border-border rounded-xl p-4 shadow-sm active:scale-[0.99] transition-transform">
-            <div className="flex items-center gap-3 mb-3">
-              <div className={cn("h-11 w-11 rounded-full flex items-center justify-center font-bold text-base shrink-0", AVATAR_COLORS[i % AVATAR_COLORS.length])}>
-                {student.name.charAt(0)}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="font-semibold text-sm truncate">{student.name}</p>
-                  <span className={cn("shrink-0 px-2 py-0.5 rounded-full text-xs font-medium",
-                    student.status === "Active" ? "bg-secondary/10 text-secondary" : "bg-destructive/10 text-destructive"
-                  )}>
-                    {student.status}
-                  </span>
+      {/* Card / Grid View */}
+      {view === "card" && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {filtered.map((student, i) => (
+            <div key={student.id} className="bg-card border border-border rounded-xl p-4 shadow-sm active:scale-[0.99] transition-transform">
+              <div className="flex items-center gap-3 mb-3">
+                <div className={cn("h-11 w-11 rounded-full flex items-center justify-center font-bold text-base shrink-0", AVATAR_COLORS[i % AVATAR_COLORS.length])}>
+                  {student.name.charAt(0)}
                 </div>
-                <p className="text-xs text-muted-foreground mt-0.5">{student.id} · {student.gender}</p>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="flex items-center gap-1.5 text-muted-foreground">
-                <BookOpen className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{student.class} · {student.section.split(" ")[0]}</span>
-              </div>
-              <div className="flex items-center gap-1.5 text-muted-foreground">
-                <MapPin className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{student.branch}</span>
-              </div>
-              <div className="flex items-center gap-1.5 text-muted-foreground">
-                <User className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{student.parent}</span>
-              </div>
-              <div className="flex items-center gap-1.5 text-muted-foreground">
-                <Phone className="h-3.5 w-3.5 shrink-0" />
-                <span>{student.phone}</span>
-              </div>
-            </div>
-            <div className="flex gap-2 mt-3 pt-3 border-t border-border">
-              <button className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium border border-border hover:bg-muted transition-colors">
-                <Eye className="h-3.5 w-3.5" /> View
-              </button>
-              <button className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium border border-primary/30 text-primary hover:bg-primary/5 transition-colors">
-                <Edit className="h-3.5 w-3.5" /> Edit
-              </button>
-              <button className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium border border-destructive/30 text-destructive hover:bg-destructive/5 transition-colors">
-                <Trash className="h-3.5 w-3.5" /> Delete
-              </button>
-            </div>
-          </div>
-        ))}
-        <p className="text-center text-xs text-muted-foreground py-3">Showing {filtered.length} of 1,245 students</p>
-      </div>
-
-      {/* ── DESKTOP: Table ── */}
-      <div className="hidden md:block bg-card border border-border rounded-xl shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left">
-            <thead className="bg-muted/50 text-muted-foreground border-b border-border">
-              <tr>
-                <th className="px-6 py-3.5 font-medium">Student</th>
-                <th className="px-6 py-3.5 font-medium">ID / Gender</th>
-                <th className="px-6 py-3.5 font-medium">Class</th>
-                <th className="px-6 py-3.5 font-medium">Branch</th>
-                <th className="px-6 py-3.5 font-medium">Parent</th>
-                <th className="px-6 py-3.5 font-medium">Status</th>
-                <th className="px-6 py-3.5 font-medium text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {filtered.map((student, i) => (
-                <tr key={student.id} className="hover:bg-muted/30 transition-colors group">
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-3">
-                      <div className={cn("h-9 w-9 rounded-full flex items-center justify-center font-bold text-sm shrink-0", AVATAR_COLORS[i % AVATAR_COLORS.length])}>
-                        {student.name.charAt(0)}
-                      </div>
-                      <span className="font-semibold">{student.name}</span>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4">
-                    <div className="font-medium text-xs">{student.id}</div>
-                    <div className="text-muted-foreground text-xs mt-0.5">{student.gender}</div>
-                  </td>
-                  <td className="px-6 py-4">
-                    <div className="font-medium">{student.class}</div>
-                    <div className="text-muted-foreground text-xs">{student.section}</div>
-                  </td>
-                  <td className="px-6 py-4 text-sm">{student.branch}</td>
-                  <td className="px-6 py-4">
-                    <div className="font-medium text-sm">{student.parent}</div>
-                    <div className="text-muted-foreground text-xs">{student.phone}</div>
-                  </td>
-                  <td className="px-6 py-4">
-                    <span className={cn("px-2.5 py-1 rounded-full text-xs font-medium",
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-semibold text-sm truncate">{student.name}</p>
+                    <span className={cn("shrink-0 px-2 py-0.5 rounded-full text-xs font-medium",
                       student.status === "Active" ? "bg-secondary/10 text-secondary" : "bg-destructive/10 text-destructive"
                     )}>
                       {student.status}
                     </span>
-                  </td>
-                  <td className="px-6 py-4 text-right">
-                    <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg transition-colors"><Eye className="h-4 w-4" /></button>
-                      <button className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg transition-colors"><Edit className="h-4 w-4" /></button>
-                      <button className="p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors"><Trash className="h-4 w-4" /></button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-0.5">{student.id} · {student.gender}</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="flex items-center gap-1.5 text-muted-foreground">
+                  <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{student.class} · {student.section.split(" ")[0]}</span>
+                </div>
+                <div className="flex items-center gap-1.5 text-muted-foreground">
+                  <MapPin className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{student.branch}</span>
+                </div>
+                <div className="flex items-center gap-1.5 text-muted-foreground">
+                  <User className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{student.parent}</span>
+                </div>
+                <div className="flex items-center gap-1.5 text-muted-foreground">
+                  <Phone className="h-3.5 w-3.5 shrink-0" />
+                  <span>{student.phone}</span>
+                </div>
+              </div>
+              <div className="flex gap-2 mt-3 pt-3 border-t border-border">
+                <button className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium border border-border hover:bg-muted transition-colors">
+                  <Eye className="h-3.5 w-3.5" /> View
+                </button>
+                <button className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium border border-primary/30 text-primary hover:bg-primary/5 transition-colors">
+                  <Edit className="h-3.5 w-3.5" /> Edit
+                </button>
+                <button className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium border border-destructive/30 text-destructive hover:bg-destructive/5 transition-colors">
+                  <Trash className="h-3.5 w-3.5" /> Delete
+                </button>
+              </div>
+            </div>
+          ))}
+          <p className="col-span-full text-center text-xs text-muted-foreground py-3">Showing {filtered.length} of 1,245 students</p>
         </div>
-        <div className="px-6 py-3.5 border-t border-border flex items-center justify-between text-sm text-muted-foreground">
-          <span>Showing {filtered.length} of 1,245 entries</span>
-          <div className="flex gap-1">
-            <button className="px-3 py-1.5 border border-border rounded-lg hover:bg-muted text-xs">← Prev</button>
-            <button className="px-3 py-1.5 bg-primary text-white rounded-lg text-xs">1</button>
-            <button className="px-3 py-1.5 border border-border rounded-lg hover:bg-muted text-xs">2</button>
-            <button className="px-3 py-1.5 border border-border rounded-lg hover:bg-muted text-xs">Next →</button>
+      )}
+
+      {/* Table View */}
+      {view === "table" && (
+        <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead className="bg-muted/50 text-muted-foreground border-b border-border">
+                <tr>
+                  <th className="px-5 py-3.5 font-medium">Student</th>
+                  <th className="px-5 py-3.5 font-medium">ID / Gender</th>
+                  <th className="px-5 py-3.5 font-medium">Class</th>
+                  <th className="px-5 py-3.5 font-medium">Branch</th>
+                  <th className="px-5 py-3.5 font-medium">Parent</th>
+                  <th className="px-5 py-3.5 font-medium">Status</th>
+                  <th className="px-5 py-3.5 font-medium text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {filtered.map((student, i) => (
+                  <tr key={student.id} className="hover:bg-muted/30 transition-colors group">
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className={cn("h-9 w-9 rounded-full flex items-center justify-center font-bold text-sm shrink-0", AVATAR_COLORS[i % AVATAR_COLORS.length])}>
+                          {student.name.charAt(0)}
+                        </div>
+                        <span className="font-semibold">{student.name}</span>
+                      </div>
+                    </td>
+                    <td className="px-5 py-4">
+                      <div className="font-medium text-xs">{student.id}</div>
+                      <div className="text-muted-foreground text-xs mt-0.5">{student.gender}</div>
+                    </td>
+                    <td className="px-5 py-4">
+                      <div className="font-medium">{student.class}</div>
+                      <div className="text-muted-foreground text-xs">{student.section}</div>
+                    </td>
+                    <td className="px-5 py-4 text-sm">{student.branch}</td>
+                    <td className="px-5 py-4">
+                      <div className="font-medium text-sm">{student.parent}</div>
+                      <div className="text-muted-foreground text-xs">{student.phone}</div>
+                    </td>
+                    <td className="px-5 py-4">
+                      <span className={cn("px-2.5 py-1 rounded-full text-xs font-medium",
+                        student.status === "Active" ? "bg-secondary/10 text-secondary" : "bg-destructive/10 text-destructive"
+                      )}>
+                        {student.status}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4 text-right">
+                      <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg transition-colors"><Eye className="h-4 w-4" /></button>
+                        <button className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg transition-colors"><Edit className="h-4 w-4" /></button>
+                        <button className="p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors"><Trash className="h-4 w-4" /></button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="px-5 py-3.5 border-t border-border flex items-center justify-between text-sm text-muted-foreground">
+            <span>Showing {filtered.length} of 1,245 entries</span>
+            <div className="flex gap-1">
+              <button className="px-3 py-1.5 border border-border rounded-lg hover:bg-muted text-xs">← Prev</button>
+              <button className="px-3 py-1.5 bg-primary text-white rounded-lg text-xs">1</button>
+              <button className="px-3 py-1.5 border border-border rounded-lg hover:bg-muted text-xs">2</button>
+              <button className="px-3 py-1.5 border border-border rounded-lg hover:bg-muted text-xs">Next →</button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Modal */}
       {isModalOpen && (
@@ -233,7 +240,7 @@ export default function Students() {
               <h3 className="text-lg font-bold">Enroll New Student</h3>
               <button onClick={() => setIsModalOpen(false)} className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-xl transition-colors"><X className="h-5 w-5" /></button>
             </div>
-            <form onSubmit={handleAddStudent} className="p-5">
+            <form onSubmit={handleAddStudent} className="p-5 overflow-y-auto max-h-[75vh] custom-scrollbar">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
                 {[
                   { label: "First Name", type: "text" },
